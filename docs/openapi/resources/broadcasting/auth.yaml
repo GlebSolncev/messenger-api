@@ -1,0 +1,18 @@
+post:
+  tags:
+    - Real-time
+  summary: Authorize private channel subscription
+  description: |
+    This endpoint is used to authorize access to private and presence channels.
+    It generates a signature based on the `socket_id` and `channel_name`.
+  security:
+    - sanctumAuth: [ ]
+  requestBody:
+    required: true
+    content:
+      application/x-www-form-urlencoded:
+        schema: { $ref: '../schemas/broadcasting-auth.yaml#/BroadcastAuth' }
+  responses:
+    200: { $ref: '../responses/broadcasting-auth.yaml#/200' }
+    403: { $ref: "../responses/general.yaml#/401" }
+    401: { $ref: "../responses/general.yaml#/401" }

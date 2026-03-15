@@ -1,59 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Messenger Microservice API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Messenger API built with **Laravel 12**, **PHP 8.3**, and **Laravel Reverb** for real-time communication.
 
-## About Laravel
+![PHP](https://img.shields.io/badge/php-8.3-blue.svg)
+![ECS](https://img.shields.io/badge/style-ECS-orange.svg)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Infrastructure & Containers
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+The project is fully containerized using a multi-container Docker architecture. Below is the list of services and their responsibilities:
 
-## Learning Laravel
+| Service | Image / Stack | Description |
+| :--- | :--- | :--- |
+| **app** | PHP 8.3-FPM | Main API service (Domain, Business Logic, Eloquent). |
+| **nginx** | Nginx Alpine | Web server serving as a reverse proxy for PHP-FPM. |
+| **db** | MySQL 8.0 | Primary production-grade relational database. |
+| **redis** | Redis Alpine | Key-value store for Caching, Sessions, and Queue management. |
+| **reverb** | PHP 8.3 | Laravel Reverb WebSocket server for real-time events. |
+| **worker** | PHP 8.3 | Background Job processor (Queue Worker). |
+| **db-test** | MySQL 8.0 | Isolated database for automated testing (PHPUnit). |
+| **redis-test** | Redis Alpine | Isolated Redis for testing environment. |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Getting Started
 
-## Laravel Sponsors
+### 1. Installation
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Clone the repository and prepare the environment configuration:
 
-### Premium Partners
+```bash
+cp .env.example .env
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Note: Ensure DB_HOST=db and REDIS_HOST=redis are set in your .env file for Docker networking.
 
-## Contributing
+### 2. Build and Launch
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Build the images and start all services in detached mode:
 
-## Code of Conduct
+```bash
+docker compose up -d --build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Application Initialization
 
-## Security Vulnerabilities
+Run these commands to prepare the application runtime:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# migrate
+docker compose exec app php artisan migrate
 
-## License
+# key generate
+docker compose exec app php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Testing & Quality Control
+
+### Automated Tests
+The project uses a dedicated db-test container to prevent data pollution in the local database.
+# Messenger API
+
+```bash 
+docker compose exec app php artisan test
+```
+
+### Static Analysis
+We maintain Senior-level code quality using PHPStan (Level 6+).
+
+```bash 
+docker compose exec app ./vendor/bin/phpstan analyse
+```
+
+### Code Style (ECS)
+Check and fix code style issues using Easy Coding Standard:
+
+```bash 
+docker compose exec app ./vendor/bin/ecs check
+```
+
+
+### Real-time & Queues
+
+- WebSockets: Handled by the reverb container on port 8080.
+- Queues: The worker container processes background jobs automatically.
+- Logs: To monitor real-time event broadcasting or job processing:
+
+```bash 
+docker compose logs -f worker
+docker compose logs -f reverb
+```
+
+### Fast-Troubleshooting
+
+Permission Denied: If you encounter storage or cache errors:
+```bash 
+docker compose exec app chown -R www-data:www-data storage bootstrap/cache
+```
+
+Fatal Errors: If you see Class not found for dev packages (e.g., Pail), manually clear the bootstrap cache:
+```bash
+rm -f bootstrap/cache/*.php
+```

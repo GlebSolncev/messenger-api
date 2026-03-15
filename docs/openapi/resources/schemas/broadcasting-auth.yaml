@@ -1,0 +1,12 @@
+BroadcastAuth:
+  type: object
+  required: [ socket_id, channel_name ]
+  properties:
+    socket_id:
+      type: string
+      description: Unique identifier for the client connection provided by Reverb.
+      example: "12345.67890"
+    channel_name:
+      type: string
+      description: The name of the private channel to subscribe to.
+      example: "private-messenger.user.1"

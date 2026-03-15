@@ -1,0 +1,14 @@
+patch:
+  tags:
+    - Messages
+  summary: Mark a specific message as read
+  security:
+    - sanctumAuth: []
+  parameters:
+    - name: message_id
+      in: path
+      required: true
+      schema: { type: integer }
+  responses:
+    201:
+      description: Message marked as read

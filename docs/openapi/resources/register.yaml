@@ -1,0 +1,19 @@
+post:
+  tags:
+    - Authentication
+  summary: Register a new user
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [ name, email, password ]
+          properties:
+            name: { type: string }
+            email: { type: string, format: email }
+            password: { type: string, format: password }
+  responses:
+    201: { $ref: './responses/general.yaml#/201' }
+    422: { $ref: './responses/general.yaml#/422' }
+    500: { $ref: './responses/general.yaml#/500' }

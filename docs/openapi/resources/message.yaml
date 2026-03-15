@@ -1,0 +1,32 @@
+    post:
+      tags:
+        - Messages
+      summary: Send a new message
+      security:
+        - sanctumAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receiver_id, content]
+              properties:
+                receiver_id: { type: integer, example: 2 }
+                content: { type: string, example: "Hello World" }
+      responses:
+        201: {$ref: './responses/message.yaml#/201'}
+        422: {$ref: './responses/general.yaml#/422'}
+        401: {$ref: './responses/general.yaml#/401'}
+        500: {$ref: './responses/general.yaml#/500'}
+
+    get:
+      tags:
+        - Messages
+      summary: Get message list with a specific user
+      security:
+        - sanctumAuth: []
+      responses:
+        200: {$ref: './responses/message.yaml#/200'}
+        401: {$ref: './responses/general.yaml#/401'}
+        500: {$ref: './responses/general.yaml#/500'}

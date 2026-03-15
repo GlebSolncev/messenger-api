@@ -1,0 +1,6 @@
+200:
+  description: Login successful
+  content:
+    application/json:
+      schema:
+        $ref: '../schemas/token.yaml#/Token'

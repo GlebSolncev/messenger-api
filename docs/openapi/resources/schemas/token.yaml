@@ -1,0 +1,5 @@
+Token:
+  type: object
+  properties:
+    type: string,
+    example: "1|paL9v..."

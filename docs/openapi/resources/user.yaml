@@ -1,0 +1,10 @@
+get:
+  tags:
+    - Users
+  summary: Get a list of all users
+  security:
+    - sanctumAuth: []
+  responses:
+    200: {$ref: './responses/user.yaml#/200'}
+    401: {$ref: './responses/general.yaml#/401'}
+    500: {$ref: './responses/general.yaml#/500'}

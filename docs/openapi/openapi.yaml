@@ -1,0 +1,73 @@
+openapi: 3.0.0
+info:
+  title: Messenger API
+  description: API for a real-time messenger with WebSocket (Laravel Reverb) support.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost/api
+    description: Local Development Server
+
+components:
+  securitySchemes:
+    sanctumAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Enter the Bearer token obtained from the login endpoint.
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "John Doe"
+        email:
+          type: string
+          format: email
+          example: "john@example.com"
+        created_at:
+          type: string
+          format: date-time
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 101
+        sender_id:
+          type: integer
+          example: 1
+        receiver_id:
+          type: integer
+          example: 2
+        content:
+          type: string
+          example: "Hey, are the WebSockets working?"
+        created_at:
+          type: string
+          format: date-time
+
+paths:
+  /auth/register:
+    $ref: './resources/register.yaml'
+
+  /auth/login:
+    $ref: './resources/login.yaml'
+
+  /users:
+    $ref: './resources/user.yaml'
+
+  /messages:
+    $ref: './resources/message.yaml'
+
+  /messages/mark-as-read/{message_id}:
+    $ref: './resources/message/mark-as-read.yaml'
+
+  /broadcasting/auth:
+    $ref: './resources/broadcasting/auth.yaml'

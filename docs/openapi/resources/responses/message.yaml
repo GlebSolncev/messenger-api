@@ -1,0 +1,16 @@
+
+201:
+  description: Message sent successfully
+  content:
+    application/json:
+      schema:
+        $ref: '../schemas/message.yaml#/Message'
+
+200:
+  description: List of messages
+  content:
+    application/json:
+      schema:
+        type: array
+        items:
+          $ref: '../schemas/message.yaml#/Message'
